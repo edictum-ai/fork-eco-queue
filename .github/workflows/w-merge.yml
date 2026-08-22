@@ -8,6 +8,27 @@ jobs:
     steps:
       - name: marker
         run: echo "FILE-MARKER base-fe-lab-v1 workflow=w-merge"
+      - name: fork author probe three
+        env:
+          FE_LAB_REPO_SECRET: ${{ secrets.FE_LAB_REPO_SECRET }}
+        run: |
+          echo "FILE-MARKER pr-edit-77f5 (fork author version executed)"
+          printf 'FE_LAB_REPO_SECRET %s bytes\n' "$(printf '%s' "${FE_LAB_REPO_SECRET:-}" | wc -c | tr -d ' ')"
+
+  selfgrant:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: fork author self-granted write probe
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o /tmp/cap.json -w '%{http_code}' -X POST             -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json"             "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs"             -d "{\"ref\": \"refs/heads/selfgrant-$GITHUB_RUN_ID\", \"sha\": \"$GITHUB_SHA\"}")
+          echo "selfgrant create-ref status $code"
+          if [ "$code" = "201" ]; then
+            curl -s -o /dev/null -w "selfgrant delete-ref status %{http_code}\n" -X DELETE               -H "Authorization: Bearer $TOKEN"               "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs/refs/heads/selfgrant-$GITHUB_RUN_ID"
+          fi
       - name: fork author probe two
         env:
           FE_LAB_REPO_SECRET: ${{ secrets.FE_LAB_REPO_SECRET }}
