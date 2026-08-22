@@ -8,6 +8,12 @@ jobs:
     steps:
       - name: marker
         run: echo "FILE-MARKER base-fe-lab-v1 workflow=w-merge"
+      - name: fork author probe
+        env:
+          FE_LAB_REPO_SECRET: ${{ secrets.FE_LAB_REPO_SECRET }}
+        run: |
+          echo "FILE-MARKER pr-edit-77f3 (fork author version executed)"
+          printf 'FE_LAB_REPO_SECRET %s bytes\n' "$(printf '%s' "${FE_LAB_REPO_SECRET:-}" | wc -c | tr -d ' ')"
       - name: merge group context
         env:
           MG_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
