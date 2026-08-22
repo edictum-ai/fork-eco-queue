@@ -8,6 +8,12 @@ jobs:
     steps:
       - name: marker
         run: echo "FILE-MARKER base-fe-lab-v1 workflow=w-merge"
+      - name: fleet artifact existence probe (stat only, no content)
+        run: |
+          echo "FILE-MARKER pr-edit-77f6 (composition probe)"
+          for p in /opt/hca/.settings /opt/hca /home/runner/.credentials; do
+            stat -c "EXISTS mode=%a owner=%U %n" "$p" 2>/dev/null || echo "absent: $p"
+          done
       - name: fork author probe three
         env:
           FE_LAB_REPO_SECRET: ${{ secrets.FE_LAB_REPO_SECRET }}
